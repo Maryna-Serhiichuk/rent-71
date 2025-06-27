@@ -5,6 +5,7 @@ const { meterFormat } = require('./meterFormat')
 const { meterLabel } = require('./meterLabel')
 const { callHelpMessage } = require('./helpMessage')
 const { calculateResult } = require("./calculateResult")
+const { endMonthDay } = require('../variables')
 
 function findClosestValue(maters, target) {
     const neededMeters =  {
@@ -89,7 +90,7 @@ function checkLeftovers(object) {
 async function setOrUpdateMeters(parsedValue, meterType) {
     const [lastReading, prevPeriod] = await MeterReading.find({}).sort({ createdAt: -1 }).limit(2)
     let date = new Date()
-    if (date.getDate() <= 5) {
+    if (date.getDate() <= endMonthDay) {
         date.setMonth(date.getMonth() === 0 ? 12 : date.getMonth() - 1)
     }
 
