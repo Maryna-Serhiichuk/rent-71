@@ -3,6 +3,7 @@ const PaymentSummary = require('../models/PaymentSummary')
 const MineralUsage = require('../models/MineralUsage')
 const { prices } = require('./mineralPrices')
 const emoji = require('../source/month-emoji.json')
+const { getPeriodLabel, nextMonth } = require('./periodLabel')
 
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +16,7 @@ async function shapePaymentMessage() {
 
     const variables = {
         emoji: emoji[paymentInvoice.period],
-        month: getMonthName(paymentInvoice.period),
+        month: getPeriodLabel(nextMonth(prevPeriod.period), lastReading.period),
         lastControl: formatDate(prevPeriod.createdAt),
         currentControl: formatDate(lastReading.createdAt),
         
@@ -61,12 +62,6 @@ const fillTemplate = (template, variables) => {
 const formatDate = (dateString) => {
     const date = new Date(dateString);
     return new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long' }).format(date);
-}
-
-const getMonthName = (monthNumber) => {
-    return new Intl.DateTimeFormat("uk-UA", { month: "long" })
-        .format(new Date(2000, monthNumber))
-        .replace(/^./, (c) => c.toUpperCase())
 }
 
 

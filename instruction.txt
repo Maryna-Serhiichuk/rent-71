@@ -1,0 +1,4 @@
+- node index.js
+- node ngrok-deploy.js
+
+Start both servers and write metrics

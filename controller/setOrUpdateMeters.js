@@ -6,6 +6,7 @@ const { meterLabel } = require('./meterLabel')
 const { callHelpMessage } = require('./helpMessage')
 const { calculateResult } = require("./calculateResult")
 const { endMonthDay } = require('../variables')
+const { getPeriodLabel, nextMonth } = require('./periodLabel')
 
 function findClosestValue(maters, target) {
     const neededMeters =  {
@@ -89,9 +90,11 @@ function checkLeftovers(object) {
 
 async function setOrUpdateMeters(parsedValue, meterType) {
     const [lastReading, prevPeriod] = await MeterReading.find({}).sort({ createdAt: -1 }).limit(2)
-    let date = new Date()
-    if (date.getDate() <= endMonthDay) {
-        date.setMonth(date.getMonth() === 0 ? 12 : date.getMonth() - 1)
+    const now = new Date()
+    let date = now
+    if (now.getDate() <= endMonthDay) {
+        // перший день попереднього місяця (коректно і для січня, і для 31-го числа)
+        date = new Date(now.getFullYear(), now.getMonth() - 1, 1)
     }
 
     let message = ''
@@ -130,10 +133,10 @@ async function setOrUpdateMeters(parsedValue, meterType) {
         const meter = new MeterReading({ [type]: parsedValue, period: currentMonth })
         savedMeterReadings = await meter.save()
 
-        const now = date;
-        const monthName = new Intl.DateTimeFormat('uk-UA', { month: 'long' }).format(now);
+        // Період: від місяця, наступного за останньою метрикою в базі, до поточного
+        const periodLabel = getPeriodLabel(nextMonth(lastReading.period), currentMonth)
 
-        message = 'Вітаю тебе, дякую що вносиш показники лічильників за ' + monthName.toUpperCase() + ' період\n\nЦе було значення за ' + meterLabel[type].toUpperCase() + '\nНе зупиняйся!'
+        message = 'Вітаю тебе, дякую що вносиш показники лічильників за ' + periodLabel.toUpperCase() + ' період\n\nЦе було значення за ' + meterLabel[type].toUpperCase() + '\nНе зупиняйся!'
     }
 
     additionMessage = checkLeftovers(savedMeterReadings)
